@@ -69,17 +69,40 @@ pip install "apache-airflow==${AIRFLOW_VERSION}" \
   --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-${PYTHON_VERSION}.txt"
 
 export AIRFLOW_HOME=~/airflow
+export AIRFLOW__CORE__LOAD_EXAMPLES=False
+# macOS only: without these, tasks can crash when Airflow forks a process
+export OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES
+export NO_PROXY="*"
+
 mkdir -p $AIRFLOW_HOME/dags
-cp airflow_dag.py $AIRFLOW_HOME/dags/
+# Use a symlink, not cp: the DAG finds the src/ folder through the link
+ln -sf "$(pwd)/airflow_dag.py" $AIRFLOW_HOME/dags/airflow_dag.py
 airflow standalone
 ```
 
 Then:
 1. Open http://localhost:8080 in your browser.
 2. Log in as `admin`. The password is printed in the terminal.
-3. Find the DAG, turn it on and click **Trigger**.
+3. Find the DAG `arbuz_products_pipeline`, turn it on and click **Trigger**.
 
-The DAG runs once a day (`@daily`), retries a failed task, and writes logs for every step.
+To test one step without the web UI:
+
+```bash
+airflow tasks test arbuz_products_pipeline clean 2026-12-01
+```
+
+### DAG settings
+
+| Setting | Value | Why |
+|---|---|---|
+| Tasks | `scrape >> clean >> load` | each step starts only after the previous one succeeds |
+| `schedule` | `@daily` | runs no more than once per 24 hours |
+| `catchup` | `False` | does not run missed days from the past |
+| `retries` / `retry_delay` | 2 / 5 minutes | a failed task (e.g. the site timed out) is retried |
+| `max_active_runs` | 1 | two runs at once would overwrite the same CSV files |
+| `execution_timeout` | 15 min scrape, 5 min clean/load | a frozen browser does not hang the DAG forever |
+
+Every task writes `=== STEP N/3 ... started/finished` lines to its log. The `load` task also counts the rows in the table and fails if there are fewer than 200, so a green run proves that the whole pipeline worked.
 
 ## Expected output
 

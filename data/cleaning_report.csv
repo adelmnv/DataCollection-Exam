@@ -5,14 +5,14 @@ Rows without name/url dropped,0
 Duplicates by product_id dropped,0
 Rows with same name but different product_id (kept),0
 price '2 169₸' -> number,440
-"rating '4,7' -> number",405
+"rating '4,7' -> number",404
 Products sold by kg (price per kg),66
-Discount '−25%' -> discount_percent,63
+Discount '−25%' -> discount_percent,99
 Labels with discount AND category split,16
-Premium products (is_premium=1),43
-No rating -> stays NULL,35
-No category label -> 'Нет',394
-No discount -> 0,377
+Premium products (is_premium=1),46
+No rating -> stays NULL,36
+No category label -> 'Нет',391
+No discount -> 0,341
 Rating outside 0-5 -> NULL,0
 Rows without valid price dropped,0
 Discount outside 0-99 -> 0,0
