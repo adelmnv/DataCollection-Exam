@@ -1,7 +1,6 @@
 import os
 import time
 import logging
-
 import pandas as pd
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -10,11 +9,9 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
 log = logging.getLogger(__name__)
-
 site_url = "https://arbuz.kz/ru/almaty/catalog/cat/225166-konditerskie_izdeliya#/"
 project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 raw_file = os.path.join(project_dir, "data", "raw_products.csv")
-
 
 def get_text(card, css):
     elements = card.find_elements(By.CSS_SELECTOR, css)
@@ -30,7 +27,6 @@ def get_all_text(card, css):
     for element in elements:
         texts.append(element.get_attribute("textContent").strip())
     return ", ".join(texts)
-
 
 def scrape():
     options = Options()
@@ -78,7 +74,6 @@ def scrape():
         row["label"] = get_all_text(card, ".product-card__labels-item")
         rows.append(row)
     driver.quit()
-
     df = pd.DataFrame(rows)
     df["scraped_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
     os.makedirs(os.path.join(project_dir, "data"), exist_ok=True)
@@ -86,9 +81,6 @@ def scrape():
     log.info("Saved %d raw rows to %s", len(df), raw_file)
     return raw_file
 
-
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     scrape()
-
-
